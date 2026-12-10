@@ -1,0 +1,35 @@
+name: Build Just Outdoor Stuffs 26.2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Extract source
+        run: unzip Just-Outdoor-Stuffs-26.2-Source-r1.zip
+
+      - name: Compile mod
+        working-directory: just-outdoor-stuffs-26.2
+        run: bash gradlew build --stacktrace
+
+      - name: Upload compiled JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: Just-Outdoor-Stuffs-26.2-r1
+          path: |
+            just-outdoor-stuffs-26.2/build/libs/*.jar
+            !just-outdoor-stuffs-26.2/build/libs/*-sources.jar
+          if-no-files-found: error
